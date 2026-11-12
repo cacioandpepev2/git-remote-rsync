@@ -90,6 +90,26 @@ Limitations
 * The helper transfers the repository's object directory and verifies
   that requested objects are available.
 
+Fedora (COPR)
+-------------
+
+Prebuilt RPM packages are available from the
+`git-remote-rsync COPR repository
+<https://copr.fedorainfracloud.org/coprs/cacioandpepe/git-remote-rsync/>`_.
+
+Enable the repository and install the package:
+
+.. code-block:: console
+
+   sudo dnf copr enable cacioandpepe/git-remote-rsync
+   sudo dnf install git-remote-rsync
+
+To verify the installation:
+
+.. code-block:: console
+
+   git-remote-rsync --version
+
 License
 -------
 
