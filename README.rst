@@ -4,8 +4,8 @@ git-remote-rsync
 A Git remote helper that uses rsync to fetch Git objects from read-only
 rsync daemon repositories.
 
-The goal is to make Git repositories easy to host on resource-constrained
-devices, including Raspberry Pi-class hardware, without requiring a
+The main reason of this is to make Git repositories easy to host on weak
+devices, like Raspberry Pi 1B or Pi Zero W, without requiring a
 dedicated Git server process.
 
 Features
