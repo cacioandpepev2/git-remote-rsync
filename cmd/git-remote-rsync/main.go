@@ -16,7 +16,7 @@ type ref struct {
 	value string
 }
 
-const version = "0.1.0"
+const version = "0.2.0"
 
 func main() {
 	if len(os.Args) == 2 && os.Args[1] == "--version" {
@@ -163,28 +163,45 @@ func fetchObjects(remoteURL string, requestedOIDs []string) error {
 }
 
 func verifyFetchedObjects(oids []string) error {
+	if len(oids) == 0 {
+		return nil
+	}
+
 	cmd := exec.Command("git", "cat-file", "--batch-check")
 	cmd.Env = append(os.Environ(), "GIT_NO_LAZY_FETCH=1")
 	cmd.Stdin = strings.NewReader(strings.Join(oids, "\n") + "\n")
+	cmd.Stderr = os.Stderr
 
-	output, err := cmd.CombinedOutput()
+	output, err := cmd.Output()
 	if err != nil {
-		return fmt.Errorf("verify fetched objects: %w: %s",
-			err, strings.TrimSpace(string(output)))
+		return fmt.Errorf("verify fetched objects: %w", err)
 	}
 
-	lines := strings.Split(strings.TrimSpace(string(output)), "\n")
-	if len(lines) != len(oids) {
-		return fmt.Errorf("verify fetched objects: expected %d results, got %d",
-			len(oids), len(lines))
-	}
+	scanner := bufio.NewScanner(strings.NewReader(string(output)))
+	count := 0
 
-	for i, line := range lines {
-		fields := strings.Fields(line)
-		if len(fields) < 2 || fields[1] == "missing" {
-			return fmt.Errorf("requested object %s is missing after rsync",
-				oids[i])
+	for scanner.Scan() {
+		if count >= len(oids) {
+			return fmt.Errorf("verify fetched objects: unexpected extra result")
 		}
+
+		fields := strings.Fields(scanner.Text())
+		if len(fields) < 2 || fields[0] != oids[count] ||
+			fields[1] == "missing" {
+			return fmt.Errorf("requested object %s is missing or invalid after rsync",
+				oids[count])
+		}
+
+		count++
+	}
+
+	if err := scanner.Err(); err != nil {
+		return fmt.Errorf("read verification results: %w", err)
+	}
+
+	if count != len(oids) {
+		return fmt.Errorf("verify fetched objects: expected %d results, got %d",
+			len(oids), count)
 	}
 
 	return nil
