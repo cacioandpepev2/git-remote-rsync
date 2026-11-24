@@ -10,7 +10,7 @@ dedicated Git server process.
 
 .. image:: GopherGitRemoteRsync.png
    :alt: Gopher!
-   :width: 400px
+   :width: 1024px
    :align: center
 
 Features
