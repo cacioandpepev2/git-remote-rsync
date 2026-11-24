@@ -8,6 +8,11 @@ The main reason of this is to make Git repositories easy to host on weak
 devices, like Raspberry Pi 1B or Pi Zero W, without requiring a
 dedicated Git server process.
 
+.. image:: GopherGitRemoteRsync.png
+   :alt: Gopher!
+   :width: 400px
+   :align: center
+
 Features
 --------
 
